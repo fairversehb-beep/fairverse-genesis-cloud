@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fairverse Genesis | 云端演示</title>
+    <script src="https://cdn.ethers.io/lib/ethers-5.7.umd.min.js"></script>
+    <style>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        body { max-width: 900px; margin: 0 auto; padding: 20px; background: #0f0f23; color: #ccc; line-height: 1.6; }
+        h1 { color: #00ff9d; text-align: center; }
+        .card { background: #1a1a2e; border-radius: 12px; padding: 25px; margin: 25px 0; border: 1px solid #2a2a3e; }
+        input, button { padding: 14px; font-size: 16px; border-radius: 8px; border: 1px solid #444; }
+        input { width: 100%; background: #0f0f17; color: white; margin-bottom: 10px; }
+        button { background: linear-gradient(90deg, #00c6ff, #0072ff); color: white; font-weight: bold; cursor: pointer; width: 100%; transition: opacity 0.3s; }
+        button:hover { opacity: 0.9; }
+        button:disabled { background: #555; cursor: not-allowed; }
+        #status { margin-top: 20px; padding: 15px; background: rgba(0, 255, 157, 0.1); border-radius: 8px; border-left: 4px solid #00ff9d; white-space: pre-wrap; }
+        .success { color: #00ff9d; }
+        .error { color: #ff6b6b; }
+        .loading { color: #00c6ff; }
+        hr { border: none; height: 1px; background: #2a2a3e; margin: 30px 0; }
+        .step { display: none; }
+        .step.active { display: block; }
+    </style>
+</head>
+<body>
+    <h1>🌌 Fairverse Genesis 云端版</h1>
+    <p>这是一个运行在云端的元宇宙演示。所有计算（AI生成、区块链交易）均在云端服务器完成。</p >
+
+    <div class="card">
+        <h3>第1步：测试云端AI生成服务</h3>
+        <input type="text" id="promptInput" placeholder="用一句话描述你想要的世界，例如：一个漂浮在星空中的水晶城堡">
+        <button onclick="testAIFunction()">🚀 测试AI生成</button>
+        <div id="statusStep1"></div>
+    </div>
+
+    <hr>
+
+    <div class="card">
+        <h3>第2步：连接钱包（后续开放）</h3>
+        <button id="connectWalletBtn" onclick="connectWallet()" disabled>正在加载钱包功能...</button>
+        <div id="walletAddress"></div>
+    </div>
+
+    <div class="card">
+        <h3>第3步：生成世界并铸造NFT（后续开放）</h3>
+        <button disabled>敬请期待：完整流程测试</button>
+    </div>
+
+    <div class="card">
+        <h3>📡 系统状态</h3>
+        <div id="systemStatus">正在检查后端连接...</div>
+        <div id="vercelEndpoint"></div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // 初始化：检查后端连接
+        checkBackendConnection();
+    </script>
+</body>
+</html>
