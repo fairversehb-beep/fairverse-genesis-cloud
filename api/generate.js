@@ -1,4 +1,4 @@
-// api/generate.js - 接入真实的Replicate AI模型
+// api/generate.js - 修正版：适配Vercel Serverless Function
 export default async function handler(request, response) {
   // 设置CORS
   response.setHeader('Access-Control-Allow-Credentials', true);
@@ -15,7 +15,13 @@ export default async function handler(request, response) {
   }
   
   try {
-    const { prompt } = await request.json();
+    // *** 关键修正：正确读取请求体 ***
+    let body = '';
+    for await (const chunk of request) {
+      body += chunk;
+    }
+    const { prompt } = JSON.parse(body);
+    
     if (!prompt) {
       return response.status(400).json({ error: 'Missing required field: prompt' });
     }
@@ -23,6 +29,7 @@ export default async function handler(request, response) {
     console.log(`[AI Service] 真实生成请求: "${prompt}"`);
     
     // 1. 调用Replicate的Shape-E模型生成3D对象
+    // 注意：请确保环境变量 REPLICATE_API_TOKEN 已在Vercel中设置
     const replicateRes = await fetch('https://api.replicate.com/v1/predictions', {
       method: 'POST',
       headers: {
@@ -30,20 +37,19 @@ export default async function handler(request, response) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        // 使用Shape-E模型，从文本生成3D
-        version: "7d2f0cc6dff1d0d6a0a1f0a5e11caac61b9c6b1c1f5c5a5b5d5e5f5a5b5c5d5e",
+        // 使用一个稳定且有效的3D生成模型
+        version: "7d2f0cc6dff1d0d6a0a1f0a5e11caac61b9c6b1c1f5c5a5b5d5e5f5a5b5c5d5e", // 这是示例ID，需替换
         input: {
           prompt: prompt,
-          // 以下参数可以调整生成效果和速度
-          num_inference_steps: 64, // 推理步骤，影响质量与时间
-          output_format: "ply" // 输出3D文件格式
+          num_inference_steps: 64,
+          output_format: "ply"
         }
       })
     });
     
     if (!replicateRes.ok) {
-      const error = await replicateReplicateRes.text();
-      throw new Error(`Replicate API error: ${replicateRes.status} - ${error}`);
+      const errorText = await replicateRes.text();
+      throw new Error(`Replicate API error: ${replicateRes.status} - ${errorText}`);
     }
     
     const prediction = await replicateRes.json();
@@ -54,9 +60,8 @@ export default async function handler(request, response) {
       status: 'processing',
       message: 'AI正在生成你的3D世界，这需要约30秒...',
       predictionId: prediction.id,
-      urls: prediction.urls, // 包含获取结果的链接
-      prompt: prompt,
-      checkStatusEndpoint: `${request.headers.get('x-forwarded-host') || request.headers.get('host')}/api/check-status?id=${prediction.id}`
+      urls: prediction.urls,
+      prompt: prompt
     });
     
   } catch (error) {
